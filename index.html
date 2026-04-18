@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daily Advice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      background: #f5f5f7;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: #86868b;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .headline {
+      font-size: 32px;
+      font-weight: 600;
+      color: #1d1d1f;
+      text-align: center;
+      margin-bottom: 2.5rem;
+      letter-spacing: -0.03em;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .quote-mark {
+      font-size: 52px;
+      font-weight: 600;
+      color: #d2d2d7;
+      line-height: 1;
+      margin-bottom: 12px;
+      font-family: Georgia, serif;
+      display: none;
+    }
+
+    .advice-text {
+      font-size: 18px;
+      font-weight: 400;
+      color: #1d1d1f;
+      line-height: 1.65;
+      letter-spacing: -0.01em;
+      display: none;
+    }
+
+    .placeholder {
+      font-size: 15px;
+      color: #86868b;
+    }
+
+    .pill-btn {
+      background: #1d1d1f;
+      color: #ffffff;
+      border: none;
+      border-radius: 50px;
+      padding: 15px 0;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: -0.01em;
+      width: 100%;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .pill-btn:hover { opacity: 0.82; }
+    .pill-btn:active { transform: scale(0.98); opacity: 0.7; }
+    .pill-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .error-msg {
+      font-size: 13px;
+      color: #ff3b30;
+      margin-top: 12px;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .counter {
+      font-size: 12px;
+      color: #86868b;
+      margin-top: 1.25rem;
+      letter-spacing: 0.02em;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <p class="eyebrow">daily wisdom</p>
+    <h1 class="headline">Your advice for today</h1>
+
+    <div class="card">
+      <div class="quote-mark" id="quote-mark">"</div>
+      <p class="placeholder" id="placeholder">Tap the button to get your daily advice</p>
+      <p class="advice-text" id="advice-text"></p>
+    </div>
+
+    <button class="pill-btn" id="btn" onclick="getAdvice()">Get advice</button>
+    <p class="error-msg" id="error"></p>
+    <p class="counter" id="counter"></p>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:8080/getrandomadvice";
+    let count = 0;
+
+    async function getAdvice() {
+      const btn = document.getElementById('btn');
+      const adviceEl = document.getElementById('advice-text');
+      const placeholder = document.getElementById('placeholder');
+      const errorEl = document.getElementById('error');
+      const quoteEl = document.getElementById('quote-mark');
+      const counterEl = document.getElementById('counter');
+
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+      errorEl.textContent = '';
+
+      try {
+        const res = await fetch(API_URL);
+        if (!res.ok) throw new Error('Server error ' + res.status);
+        const data = await res.json();
+
+        placeholder.style.display = 'none';
+        quoteEl.style.display = 'block';
+        adviceEl.style.display = 'block';
+        adviceEl.textContent = data.text;
+
+        count++;
+        counterEl.textContent = count + (count === 1 ? ' advice received' : ' advices received');
+
+      } catch (e) {
+        errorEl.textContent = 'Make sure your Spring Boot server is running';
+        placeholder.style.display = 'block';
+        adviceEl.style.display = 'none';
+        quoteEl.style.display = 'none';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Get another advice';
+      }
+    }
+  </script>
+
+</body>
+</html>

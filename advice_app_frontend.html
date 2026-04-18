@@ -1,0 +1,67 @@
+
+<style>
+  .container { max-width: 480px; margin: 3rem auto; padding: 0 1rem; text-align: center; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 2rem 1.5rem; margin-bottom: 1.5rem; min-height: 100px; display: flex; align-items: center; justify-content: center; }
+  .advice-text { font-size: 18px; font-weight: 500; color: var(--color-text-primary); line-height: 1.6; }
+  .placeholder { font-size: 15px; color: var(--color-text-tertiary); }
+  .btn { background: transparent; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px 28px; font-size: 15px; color: var(--color-text-primary); cursor: pointer; transition: background 0.15s; }
+  .btn:hover { background: var(--color-background-secondary); }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .error { font-size: 13px; color: var(--color-text-danger); margin-top: 0.75rem; }
+  .label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .api-section { margin-top: 2rem; text-align: left; }
+  .api-input-wrap { display: flex; gap: 8px; align-items: center; }
+  .api-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  input[type="text"] { flex: 1; font-size: 13px; }
+</style>
+
+<div class="container">
+  <p class="label">اضغط الزرار وخد نصيحتك</p>
+
+  <div class="card" id="card">
+    <span class="placeholder" id="placeholder">نصيحتك هتظهر هنا</span>
+    <span class="advice-text" id="advice-text" style="display:none;"></span>
+  </div>
+
+  <button class="btn" id="btn" onclick="getAdvice()">احصل على نصيحة</button>
+  <p class="error" id="error"></p>
+
+  <div class="api-section">
+    <p class="api-label">رابط الـ API</p>
+    <div class="api-input-wrap">
+      <input type="text" id="api-url" value="http://localhost:8080/getrandomadvice" placeholder="http://localhost:8080/getrandomadvice" />
+    </div>
+  </div>
+</div>
+
+<script>
+async function getAdvice() {
+  const btn = document.getElementById('btn');
+  const adviceText = document.getElementById('advice-text');
+  const placeholder = document.getElementById('placeholder');
+  const errorEl = document.getElementById('error');
+  const url = document.getElementById('api-url').value.trim();
+
+  btn.disabled = true;
+  btn.textContent = 'جاري التحميل...';
+  errorEl.textContent = '';
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('مشكلة في السيرفر: ' + res.status);
+    const data = await res.json();
+
+    placeholder.style.display = 'none';
+    adviceText.style.display = 'block';
+    adviceText.textContent = data.text;
+  } catch (err) {
+    errorEl.textContent = 'تأكد إن السيرفر شغال والرابط صح';
+    placeholder.style.display = 'block';
+    adviceText.style.display = 'none';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'احصل على نصيحة';
+  }
+}
+</script>
